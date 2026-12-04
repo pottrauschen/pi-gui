@@ -1086,6 +1086,8 @@ app
         windowOwner?.isSessionVisibleInAnotherWindow(sessionRef) ?? false,
       isSessionSelectedInAnyWindow: (sessionRef) =>
         windowOwner?.isSessionSelectedInAnyWindow(sessionRef) ?? false,
+      // Test runs remove the file outright rather than filling the real Trash.
+      trashItem: appTestMode ? undefined : (path) => shell.trashItem(path),
       driverOptions,
       generateThreadTitleOverride: async (workspace, options) =>
         generateThreadTitleOverride?.(workspace, options),
