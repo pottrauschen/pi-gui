@@ -118,6 +118,13 @@ export class PiSdkDriver implements SessionDriver {
     );
   }
 
+  deleteSession(
+    sessionRef: SessionRef,
+    removeSessionFile: (sessionFile: string) => Promise<void>,
+  ): Promise<void> {
+    return this.supervisor.deleteSession(sessionRef, removeSessionFile);
+  }
+
   sendUserMessage(sessionRef: SessionRef, input: SessionMessageInput): Promise<void> {
     return this.supervisor.trackOperation(sessionRef, (supervisor) =>
       supervisor.sendUserMessage(sessionRef, input),
