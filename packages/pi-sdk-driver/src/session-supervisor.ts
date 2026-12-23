@@ -1080,6 +1080,8 @@ export class SessionSupervisor {
   ): Promise<void> {
     await this.runWorkspaceMutation(sessionRef.workspaceId, async () => {
       const key = sessionKey(sessionRef);
+      // A released session may still be shutting down; its lease must be gone first.
+      await this.releaseInFlight.get(key)?.catch(() => undefined);
       const record = this.records.get(key);
       if (
         record &&
@@ -1113,6 +1115,7 @@ export class SessionSupervisor {
         }
       }
       await this.catalogs.sessions.deleteSession(sessionRef);
+      this.releasedSessionKeys.delete(key);
     });
   }
 

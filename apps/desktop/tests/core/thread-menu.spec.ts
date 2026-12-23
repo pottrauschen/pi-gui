@@ -268,7 +268,7 @@ test("right-click Delete asks first, then removes the thread and its session fil
     window.once("dialog", (dialog) => {
       expect(dialog.type()).toBe("confirm");
       expect(dialog.message()).toContain(targetTitle);
-      void dialog.dismiss();
+      dialog.dismiss().catch(() => undefined);
     });
     await row.click({ button: "right" });
     await expect(deleteItem()).toHaveClass(/workspace-menu__item--danger/);
@@ -278,7 +278,9 @@ test("right-click Delete asks first, then removes the thread and its session fil
     await access(sessionFile);
 
     // Accepting removes the row and the session file, and selects the remaining thread.
-    window.once("dialog", (dialog) => void dialog.accept());
+    window.once("dialog", (dialog) => {
+      dialog.accept().catch(() => undefined);
+    });
     await row.click({ button: "right" });
     await deleteItem().click();
     await expect(window.locator(".session-row", { hasText: targetTitle })).toHaveCount(0);
