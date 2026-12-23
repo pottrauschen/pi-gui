@@ -966,7 +966,8 @@
 }
 
 .message__table-scroll table {
-  width: max-content;
+  /* Wrap cell text to the message width; only a table that still cannot fit scrolls. */
+  width: auto;
   border-collapse: collapse;
   font-size: 0.95em;
 }
@@ -977,6 +978,7 @@
   border: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
 }
 
 .message__table-scroll th {
