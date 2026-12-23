@@ -99,3 +99,28 @@ await test("the queue recovers once malformed saved data is repaired externally"
     assert.deepEqual(await store.list(), [endpoint]);
   });
 });
+
+await test("saving an endpoint again keeps model fields pi-gui does not edit", async () => {
+  await withStore(async (store, path) => {
+    await store.set({
+      ...endpoint,
+      models: [{ id: "test-model", contextWindow: 200000 }, { id: "dropped-model" }],
+    });
+    // Added by hand in models.json, as pi's docs describe for image-capable models.
+    const data = JSON.parse(await readFile(path, "utf8")) as {
+      providers: Record<string, { models: Record<string, unknown>[] }>;
+    };
+    for (const model of data.providers[endpoint.providerId]!.models) {
+      model.input = ["text", "image"];
+    }
+    await writeFile(path, JSON.stringify(data, null, 2));
+
+    await store.set({ ...endpoint, models: [{ id: "test-model" }, { id: "new-model" }] });
+    const saved = JSON.parse(await readFile(path, "utf8")) as typeof data;
+    assert.deepEqual(saved.providers[endpoint.providerId]!.models, [
+      // The cleared context window is gone, the hand-added field stays.
+      { id: "test-model", input: ["text", "image"] },
+      { id: "new-model" },
+    ]);
+  });
+});
